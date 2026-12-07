@@ -1,0 +1,50 @@
+[Unit]
+Description=TriSonica status dashboard and data server
+Documentation=file:///home/pi/trisonica/README.md
+
+# Start after the logger, but stay up even if the logger fails.
+Wants=trisonica-logger.service
+After=network.target trisonica-logger.service
+
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+
+ExecStart=/usr/bin/python3 /home/pi/trisonica/trisonica_status_server.py --data-dir /home/pi/trisonica-data
+
+Restart=always
+RestartSec=30
+
+# Yield CPU to the logger during large archive downloads.
+Nice=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trisonica-status
+Environment=PYTHONUNBUFFERED=1
+
+# Read-only sandbox (systemd 241 compatible); ProtectHome=read-only allows reading CSVs.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+# AF_UNIX (systemctl), AF_NETLINK (glibc resolver), AF_INET/AF_INET6 (HTTP).
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

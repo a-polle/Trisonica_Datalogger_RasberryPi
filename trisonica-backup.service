@@ -1,0 +1,48 @@
+[Unit]
+Description=Pull the TriSonica station's recordings to this machine
+Documentation=file:///home/alex/Backups/trisonica/tools/README.md
+
+# Runs on the collector host (not the Pi). Adjust User=, ExecStart=, and
+# ReadWritePaths= to match the local archive path; station settings live in
+# /etc/trisonica-backup.conf.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=alex
+Group=alex
+
+ExecStart=/usr/bin/python3 /home/alex/Backups/trisonica/tools/trisonica_backup.py
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trisonica-backup
+
+# Longer than trisonica_backup.py --timeout (6h) so it can write backup-status.json.
+TimeoutStartSec=7h
+
+Restart=on-failure
+RestartSec=5min
+
+# Restrict writes to the archive directory while keeping ~/.ssh read-only.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/alex/Backups/trisonica
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

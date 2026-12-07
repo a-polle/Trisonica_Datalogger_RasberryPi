@@ -1,0 +1,9 @@
+#!/bin/sh
+# Forced SSH command for the read-only backup key in /home/pi/.ssh/authorized_keys:
+#   command="/usr/local/bin/trisonica-backup-shell",restrict ssh-ed25519 AAAA... collector
+#
+# Restricts the key to read-only rsync under /home/pi at low CPU priority.
+# Note: ionice -c 3 is a no-op under mq-deadline on the Pi; rate limiting is
+# enforced via --bwlimit on the collector.
+
+exec nice -n 19 ionice -c 3 /usr/local/bin/rrsync -ro /home/pi

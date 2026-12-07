@@ -1,0 +1,46 @@
+[Unit]
+Description=TriSonica health heartbeat (dead-man's switch)
+Documentation=file:///home/pi/trisonica/README.md
+
+# Run even if the dashboard is down so the alert can report it.
+Wants=trisonica-status.service
+After=network-online.target trisonica-status.service
+
+[Service]
+Type=oneshot
+User=pi
+Group=pi
+
+ExecStart=/usr/bin/python3 /home/pi/trisonica/trisonica_alert.py
+
+# Writable state dir (/var/lib/trisonica-alert) for the warning escalation counter.
+StateDirectory=trisonica-alert
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trisonica-alert
+
+# Ensure one check finishes well inside the 5-minute timer interval.
+TimeoutStartSec=60
+
+# Read-only sandbox (systemd 241 compatible); only StateDirectory is writable.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

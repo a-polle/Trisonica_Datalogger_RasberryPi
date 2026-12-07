@@ -1,0 +1,15 @@
+[Unit]
+Description=Heartbeat the TriSonica station every 5 minutes
+Documentation=file:///home/pi/trisonica/README.md
+
+[Timer]
+# Give the logger and status server time to start after boot.
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+# Persistent=true is omitted so missed offline intervals do not trigger catch-up pings.
+Unit=trisonica-alert.service
+
+[Install]
+WantedBy=timers.target

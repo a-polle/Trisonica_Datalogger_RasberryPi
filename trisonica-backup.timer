@@ -1,0 +1,15 @@
+[Unit]
+Description=Pull the TriSonica station's recordings every hour
+Documentation=file:///home/alex/Backups/trisonica/tools/README.md
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+AccuracySec=5min
+# Run immediately on wake/boot if an hourly pull was missed.
+Persistent=true
+
+Unit=trisonica-backup.service
+
+[Install]
+WantedBy=timers.target

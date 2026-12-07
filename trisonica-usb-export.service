@@ -1,0 +1,32 @@
+[Unit]
+Description=TriSonica USB data export watcher
+Documentation=file:///home/pi/trisonica/README.md
+After=local-fs.target
+
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Separate root service for mounting USB drives; keeps the logger unprivileged.
+User=root
+ExecStart=/usr/bin/python3 /home/pi/trisonica/trisonica_usb_export.py
+
+Restart=always
+RestartSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trisonica-export
+Environment=PYTHONUNBUFFERED=1
+
+# Read-only access to logged CSVs.
+ReadOnlyPaths=/home/pi/trisonica-data
+PrivateTmp=true
+
+# Block reboot and clock syscalls (systemd 241 lacks ProtectClock=;
+# ProtectKernelModules is omitted so exfat can autoload on mount).
+SystemCallFilter=~@reboot @clock
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

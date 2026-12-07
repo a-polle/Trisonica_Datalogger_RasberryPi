@@ -1,0 +1,43 @@
+[Unit]
+Description=TriSonica field datalogger
+Documentation=file:///home/pi/trisonica/README.md
+
+# gpsd is optional (logger still logs without GPS fixes).
+Wants=gpsd.service
+After=gpsd.service local-fs.target
+
+# Keep retrying indefinitely on boot/transient failures.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+SupplementaryGroups=dialout gpio
+
+# Allow the gpio group to control the green ACT LED; ignore if absent.
+ExecStartPre=+/bin/sh -c 'chgrp gpio /sys/class/leds/led0/brightness /sys/class/leds/led0/trigger 2>/dev/null; chmod g+w /sys/class/leds/led0/brightness /sys/class/leds/led0/trigger 2>/dev/null; true'
+
+ExecStart=/usr/bin/python3 /home/pi/trisonica/trisonica_field_logger.py --data-dir /home/pi/trisonica-data
+
+Restart=always
+RestartSec=5
+
+# Restart on hangs; logger pings WATCHDOG=1 every 20 s (works under Type=simple).
+WatchdogSec=120
+
+# Allow time to flush and fsync the open CSV on shutdown.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trisonica
+Environment=PYTHONUNBUFFERED=1
+
+# No ProtectHome=read-only because data is written under /home/pi.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local field notes and private station URLs
+notes/
+
+# Runtime data and logs
+trisonica-data/
+*.csv
+*.tar.gz
+*.log
+.deployed-state
+*.staging/
+*.lock
+/tmp/
